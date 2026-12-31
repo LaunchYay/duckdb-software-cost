@@ -1,0 +1,42 @@
+name: Build and test
+on:
+  push:
+    paths-ignore: [duckdb-version.txt, '**.md', .github/workflows/pin.yml]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build extension binaries
+    uses: duckdb/extension-ci-tools/.github/workflows/_extension_distribution.yml@v2.0-cyanoptera
+    with:
+      duckdb_version: v2.0.1
+      ci_tools_version: v2.0-cyanoptera
+      extension_name: software_cost
+
+  code-quality:
+    name: Code quality
+    uses: duckdb/extension-ci-tools/.github/workflows/_extension_code_quality.yml@v2.0-cyanoptera
+    with:
+      duckdb_version: v2.0.1
+      ci_tools_version: v2.0-cyanoptera
+      extension_name: software_cost
+      format_checks: 'format;tidy'
+
+  live:
+    name: Against the live API
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: software_cost-*linux_amd64
+          path: built
+      - run: |
+          pip install duckdb==2.0.1
+          python test/live/live.py "$(find built -name 'software_cost.duckdb_extension' | head -1)"

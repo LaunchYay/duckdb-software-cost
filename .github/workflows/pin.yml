@@ -1,0 +1,22 @@
+# Points the two submodules at the DuckDB release named in duckdb-version.txt
+name: Pin DuckDB
+on:
+  push:
+    paths: [duckdb-version.txt]
+permissions:
+  contents: write
+jobs:
+  pin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          V=$(cat duckdb-version.txt)
+          D=$(git ls-remote https://github.com/duckdb/duckdb "refs/tags/$V^{}" "refs/tags/$V" | sort -k2 -r | head -1 | cut -f1)
+          C=$(git ls-remote https://github.com/duckdb/extension-ci-tools refs/heads/v2.0-cyanoptera | cut -f1)
+          test -n "$D" && test -n "$C"
+          git update-index --add --cacheinfo "160000,$D,duckdb" --cacheinfo "160000,$C,extension-ci-tools"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --cached --quiet || git commit -m "Build against DuckDB $V"
+          git push
