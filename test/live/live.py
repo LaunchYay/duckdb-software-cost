@@ -14,7 +14,10 @@ def rows(sql):
     return r
 
 
-functions = rows("SELECT function_name, description, examples FROM duckdb_functions() WHERE function_name LIKE 'software\\_%' ESCAPE '\\' ORDER BY 1")
+functions = rows(
+    "SELECT function_name, description, examples FROM duckdb_functions() "
+    "WHERE starts_with(function_name, 'software_') ORDER BY 1"
+)
 assert [f[0] for f in functions] == ["software_cost", "software_fit", "software_kinds", "software_tools"], functions
 assert all(f[1] and f[2] for f in functions), "a function without a description or an example"
 for f in functions:
