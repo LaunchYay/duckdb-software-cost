@@ -1,0 +1,29 @@
+# name: test/sql/software_cost.test
+# description: the functions are there; asking the API is in test/live
+# group: [sql]
+
+# Before we load the extension, this will fail
+statement error
+SELECT * FROM software_kinds();
+----
+Catalog Error
+
+require software_cost
+
+query II
+SELECT function_name, function_type FROM duckdb_functions() WHERE starts_with(function_name, 'software_') ORDER BY ALL;
+----
+software_cost	table_macro
+software_fit	table_macro
+software_kinds	table_macro
+software_tools	table_macro
+
+query I
+SELECT parameters FROM duckdb_functions() WHERE function_name = 'software_cost';
+----
+[tool, people]
+
+query I
+SELECT count(*) FROM duckdb_functions() WHERE starts_with(function_name, 'software_') AND (description IS NULL OR len(examples) = 0);
+----
+0
