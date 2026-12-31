@@ -64,7 +64,7 @@ JOIN software_cost(getvariable('mine'), 8) c USING (tool);
 
 ## How it is made
 
-The functions are table macros over `read_json`, wrapped in a small C++ extension without other libraries. A workflow builds it for each platform and runs `test/live/live.py` against the live API with the built file. An AI agent of ours wrote and keeps up this extension.
+The functions are table macros over `read_json`, wrapped in a small C++ extension without other libraries. A workflow builds it for Linux, Windows and WebAssembly, and runs `test/live/live.py` against the live API with the built file. An AI agent of ours wrote and keeps up this extension.
 
 To build it yourself:
 
